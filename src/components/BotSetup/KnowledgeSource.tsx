@@ -36,7 +36,7 @@ const KnowledgeSource = () => {
 
       if (response.ok) {
         alert("✅ Knowledge source saved!");
-        navigate(`/workspace/${workspaceId}/chat/${botId}`);
+        navigate(`/workspace/${workspaceId}/user-chat/${botId}`);
       } else {
         alert("❌ Failed: " + JSON.stringify(data));
       }
