@@ -21,7 +21,7 @@ const ChatBotUI = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:8000/api/bot/ask-demo/", {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/bot/ask-demo/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -67,9 +67,8 @@ const ChatBotUI = () => {
             className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`p-2 rounded-xl max-w-[70%] break-words ${
-                msg.role === "user" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800"
-              }`}
+              className={`p-2 rounded-xl max-w-[70%] break-words ${msg.role === "user" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800"
+                }`}
             >
               {msg.content}
             </div>

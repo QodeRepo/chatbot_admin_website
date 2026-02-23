@@ -22,7 +22,7 @@ const AdminLogin = () => {
     setMessage(null);
 
     try {
-      const response = await fetch("http://localhost:8000/api/accounts/token/", {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/accounts/token/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -112,9 +112,8 @@ const AdminLogin = () => {
 
         {message && (
           <p
-            className={`mt-4 text-center text-sm ${
-              message.includes("✅") ? "text-green-600" : "text-red-600"
-            }`}
+            className={`mt-4 text-center text-sm ${message.includes("✅") ? "text-green-600" : "text-red-600"
+              }`}
           >
             {message}
           </p>

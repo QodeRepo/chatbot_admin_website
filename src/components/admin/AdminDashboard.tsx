@@ -26,13 +26,13 @@ const AdminDashboard = () => {
   const fetchHandovers = async () => {
     try {
       const token = localStorage.getItem("admin_access");
-      
+
       if (!token) {
         navigate("/admin/login");
         return;
       }
 
-      const response = await fetch("http://localhost:8000/api/chat/admin/handovers/", {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chat/admin/handovers/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -41,7 +41,7 @@ const AdminDashboard = () => {
       if (response.ok) {
         const data = await response.json();
         console.log("API Response:", data);
-        
+
         // Handle different response formats
         let handoversList = [];
         if (Array.isArray(data)) {
@@ -55,7 +55,7 @@ const AdminDashboard = () => {
         } else if (data.results && Array.isArray(data.results)) {
           handoversList = data.results;
         }
-        
+
         console.log("Parsed handovers:", handoversList);
         setHandovers(handoversList);
       } else if (response.status === 401) {
@@ -88,7 +88,7 @@ const AdminDashboard = () => {
       const adminEmail = localStorage.getItem("admin_email");
 
       const response = await fetch(
-        `http://localhost:8000/api/chat/admin/handovers/${handoverId}/assign/`,
+        `${import.meta.env.VITE_API_BASE_URL}/api/chat/admin/handovers/${handoverId}/assign/`,
         {
           method: "POST",
           headers: {
@@ -117,7 +117,7 @@ const AdminDashboard = () => {
       const token = localStorage.getItem("admin_access");
 
       const response = await fetch(
-        `http://localhost:8000/api/chat/admin/handovers/${handoverId}/resolve/`,
+        `${import.meta.env.VITE_API_BASE_URL}/api/chat/admin/handovers/${handoverId}/resolve/`,
         {
           method: "POST",
           headers: {
@@ -138,26 +138,18 @@ const AdminDashboard = () => {
   };
 
   // Ensure handovers is always an array before filtering
-  const filteredHandovers = Array.isArray(handovers) 
+  const filteredHandovers = Array.isArray(handovers)
     ? handovers.filter((h) => {
-        if (filter === "all") return true;
-        const status = h.handover_status;
-        if (filter === "pending") return status === "PENDING_HANDOVER";
-        if (filter === "assigned") return status === "HANDOVER_ACTIVE" || status === "HANDED_OVER";
-        if (filter === "resolved") return status === "HANDOVER_RESOLVED";
-        return false;
-      })
+      if (filter === "all") return true;
+      const status = h.handover_status;
+      if (filter === "pending") return status === "PENDING_HANDOVER";
+      if (filter === "assigned") return status === "HANDOVER_ACTIVE" || status === "HANDED_OVER";
+      if (filter === "resolved") return status === "HANDOVER_RESOLVED";
+      return false;
+    })
     : [];
 
-  const getStatusBadge = (status: string) => {
-    const styles = {
-      PENDING_HANDOVER: "bg-yellow-100 text-yellow-800",
-      HANDED_OVER: "bg-orange-100 text-orange-800",
-      HANDOVER_ACTIVE: "bg-blue-100 text-blue-800",
-      HANDOVER_RESOLVED: "bg-green-100 text-green-800",
-    };
-    return styles[status as keyof typeof styles] || "bg-gray-100 text-gray-800";
-  };
+
 
   if (loading) {
     return (
@@ -277,11 +269,10 @@ const AdminDashboard = () => {
               <button
                 key={item.key}
                 onClick={() => setFilter(item.key as any)}
-                className={`flex-1 px-4 py-3 rounded-xl font-medium transition ${
-                  filter === item.key
-                    ? "bg-[#075E54] text-white shadow-md"
-                    : "text-gray-600 hover:bg-gray-100"
-                }`}
+                className={`flex-1 px-4 py-3 rounded-xl font-medium transition ${filter === item.key
+                  ? "bg-[#075E54] text-white shadow-md"
+                  : "text-gray-600 hover:bg-gray-100"
+                  }`}
               >
                 <span className="mr-2">{item.icon}</span>
                 {item.label}

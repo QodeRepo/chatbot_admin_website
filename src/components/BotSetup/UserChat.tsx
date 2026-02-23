@@ -32,7 +32,7 @@ const UserChat = () => {
   useEffect(() => {
     const createSession = async () => {
       try {
-        const response = await fetch("http://localhost:8000/api/chat/session/create/", {
+        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chat/session/create/`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -49,7 +49,7 @@ const UserChat = () => {
         if (response.ok && data.data?.session_token) {
           setSessionToken(data.data.session_token);
           localStorage.setItem("session_token", data.data.session_token);
-          
+
           // Store user_uuid if not exists
           if (!localStorage.getItem("user_uuid") && data.data.user_uuid) {
             localStorage.setItem("user_uuid", data.data.user_uuid);
@@ -113,7 +113,7 @@ const UserChat = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:8000/api/chat/chatbot/stream/", {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chat/chatbot/stream/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -303,9 +303,8 @@ const UserChat = () => {
         {messages.map((msg, idx) => (
           <div
             key={idx}
-            className={`flex ${
-              msg.role === "user" ? "justify-end" : msg.role === "system" ? "justify-center" : "justify-start"
-            }`}
+            className={`flex ${msg.role === "user" ? "justify-end" : msg.role === "system" ? "justify-center" : "justify-start"
+              }`}
           >
             <div className={`p-3 rounded-2xl max-w-[80%] ${getMessageStyle(msg.role)}`}>
               {msg.role === "admin" && (
@@ -320,13 +319,12 @@ const UserChat = () => {
               )}
               <p className="whitespace-pre-wrap break-words text-sm">{msg.content}</p>
               <div
-                className={`text-xs mt-1 ${
-                  msg.role === "user" || msg.role === "admin"
+                className={`text-xs mt-1 ${msg.role === "user" || msg.role === "admin"
                     ? "text-white/70"
                     : msg.role === "system"
-                    ? "text-yellow-700"
-                    : "text-gray-500"
-                }`}
+                      ? "text-yellow-700"
+                      : "text-gray-500"
+                  }`}
               >
                 {msg.timestamp.toLocaleTimeString([], {
                   hour: "2-digit",
