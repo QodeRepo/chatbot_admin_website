@@ -17,7 +17,7 @@ const BotTypeSelection = () => {
     const token = localStorage.getItem("access");
 
     try {
-      const response = await fetch("http://localhost:8000/api/bot/create/", {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/bot/create/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -17,7 +17,7 @@ const KnowledgeSource = () => {
     try {
       const token = localStorage.getItem("access");
 
-      const response = await fetch("http://localhost:8000/api/bot/knowledge-add/", {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/bot/knowledge-add/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -36,7 +36,7 @@ const KnowledgeSource = () => {
 
       if (response.ok) {
         alert("✅ Knowledge source saved!");
-        navigate(`/workspace/${workspaceId}/chat/${botId}`);
+        navigate(`/workspace/${workspaceId}/user-chat/${botId}`);
       } else {
         alert("❌ Failed: " + JSON.stringify(data));
       }

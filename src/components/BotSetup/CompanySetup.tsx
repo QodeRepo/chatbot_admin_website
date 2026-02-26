@@ -26,7 +26,7 @@ const CompanySetup = () => {
       const token = localStorage.getItem("access");
 
       const response = await fetch(
-        "http://localhost:8000/api/accounts/company-profile/",
+        `${import.meta.env.VITE_API_BASE_URL}/api/accounts/company-profile/`,
         {
           method: "POST",
           headers: {
