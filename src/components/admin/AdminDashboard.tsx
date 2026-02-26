@@ -25,7 +25,7 @@ const AdminDashboard = () => {
 
   const fetchHandovers = async () => {
     try {
-      const token = localStorage.getItem("admin_access");
+      const token = sessionStorage.getItem("admin_access");
 
       if (!token) {
         navigate("/admin/login");
@@ -42,24 +42,13 @@ const AdminDashboard = () => {
         const data = await response.json();
         console.log("API Response:", data);
 
-        // Handle different response formats
-        let handoversList = [];
-        if (Array.isArray(data)) {
-          handoversList = data;
-        } else if (data.data && data.data.handovers && Array.isArray(data.data.handovers)) {
-          handoversList = data.data.handovers;
-        } else if (data.handovers && Array.isArray(data.handovers)) {
-          handoversList = data.handovers;
-        } else if (data.data && Array.isArray(data.data)) {
-          handoversList = data.data;
-        } else if (data.results && Array.isArray(data.results)) {
-          handoversList = data.results;
-        }
+        // Backend returns: { data: { handovers: [...] } }
+        const handoversList = data?.data?.handovers ?? [];
 
         console.log("Parsed handovers:", handoversList);
         setHandovers(handoversList);
       } else if (response.status === 401) {
-        localStorage.removeItem("admin_access");
+        sessionStorage.removeItem("admin_access");
         navigate("/admin/login");
       } else {
         console.error("Failed to fetch handovers", response.status);
@@ -76,16 +65,16 @@ const AdminDashboard = () => {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("admin_access");
-    localStorage.removeItem("admin_refresh");
-    localStorage.removeItem("admin_email");
+    sessionStorage.removeItem("admin_access");
+    sessionStorage.removeItem("admin_refresh");
+    sessionStorage.removeItem("admin_email");
     navigate("/admin/login");
   };
 
   const handleAssignToMe = async (handoverId: string) => {
     try {
-      const token = localStorage.getItem("admin_access");
-      const adminEmail = localStorage.getItem("admin_email");
+      const token = sessionStorage.getItem("admin_access");
+      const adminEmail = sessionStorage.getItem("admin_email");
 
       const response = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/api/chat/admin/handovers/${handoverId}/assign/`,
@@ -114,7 +103,7 @@ const AdminDashboard = () => {
     if (!confirm("Are you sure you want to resolve this handover?")) return;
 
     try {
-      const token = localStorage.getItem("admin_access");
+      const token = sessionStorage.getItem("admin_access");
 
       const response = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/api/chat/admin/handovers/${handoverId}/resolve/`,

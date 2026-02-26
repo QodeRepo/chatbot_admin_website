@@ -18,7 +18,6 @@ const UserChat = () => {
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [handoverStatus, setHandoverStatus] = useState<HandoverStatus>("bot_active");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const pollingIntervalRef = useRef<number | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -77,28 +76,6 @@ const UserChat = () => {
     }
   }, [botId]);
 
-  // Start polling for admin messages when in handover
-  useEffect(() => {
-    if (handoverStatus === "handover_active" && sessionToken) {
-      // Poll every 3 seconds for admin messages
-      pollingIntervalRef.current = setInterval(() => {
-        // In real implementation, you'd have an endpoint to check for new admin messages
-        // For now, we'll handle this through the stream response
-      }, 3000);
-    } else {
-      // Clear polling when not in handover
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
-        pollingIntervalRef.current = null;
-      }
-    }
-
-    return () => {
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
-      }
-    };
-  }, [handoverStatus, sessionToken]);
 
   const handleSend = async () => {
     if (!input.trim() || !sessionToken) return;
@@ -184,8 +161,8 @@ const UserChat = () => {
             },
           ]);
 
-          // Check if this was an admin message response
-          if (handoverStatus === "handover_pending" && botResponse.includes("Please wait while a human agent")) {
+          // Transition to active handover based on SSE event, not message content
+          if (handoverStatus === "handover_pending" && isHandoverEvent) {
             setHandoverStatus("handover_active");
           }
         } else if (isHandoverEvent && botResponse) {
@@ -320,10 +297,10 @@ const UserChat = () => {
               <p className="whitespace-pre-wrap break-words text-sm">{msg.content}</p>
               <div
                 className={`text-xs mt-1 ${msg.role === "user" || msg.role === "admin"
-                    ? "text-white/70"
-                    : msg.role === "system"
-                      ? "text-yellow-700"
-                      : "text-gray-500"
+                  ? "text-white/70"
+                  : msg.role === "system"
+                    ? "text-yellow-700"
+                    : "text-gray-500"
                   }`}
               >
                 {msg.timestamp.toLocaleTimeString([], {

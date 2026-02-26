@@ -50,7 +50,7 @@ const AdminChat = () => {
 
   useEffect(() => {
     if (handoverId) {
-      const token = localStorage.getItem("admin_access");
+      const token = sessionStorage.getItem("admin_access");
       if (!token) {
         navigate("/admin/login");
         return;
@@ -79,7 +79,7 @@ const AdminChat = () => {
           if (data.type === "connection_established" || data.type === "conversation_history" || data.conversation_history) {
             const history = data.conversation_history || data.messages || data.data || [];
             const formattedMessages = history.map((msg: any) => ({
-              id: msg.id || msg.message_id || String(Math.random()),
+              id: msg.id || msg.message_id || `${msg.sender || msg.sender_type}-${msg.timestamp || msg.created_at}`,
               sender: msg.sender || msg.sender_type || (msg.is_admin ? "admin" : "user"),
               content: msg.content || msg.message || msg.text || "",
               timestamp: msg.timestamp || msg.created_at || msg.sent_at || new Date().toISOString(),
@@ -248,7 +248,7 @@ const AdminChat = () => {
         setLoading(true);
 
         try {
-          const token = localStorage.getItem("admin_access");
+          const token = sessionStorage.getItem("admin_access");
           if (!token) {
             alert("Session expired. Please login again.");
             setLoading(false);
@@ -331,7 +331,7 @@ const AdminChat = () => {
       if (isBase64) {
         finalAudioBase64 = textOrBase64;
       } else {
-        const token = localStorage.getItem("admin_access");
+        const token = sessionStorage.getItem("admin_access");
         if (!token) return;
 
         const res = await fetch(`${API_BASE}/admin/tts/`, {
@@ -501,7 +501,7 @@ const AdminChat = () => {
                     {msg.content}
                   </p>
                   {/* Listen button (TTS/Audio) — only for voice messages */}
-                  {(msg.content.startsWith("\ud83c\udfa4") || msg.audio_base64) && (
+                  {msg.audio_base64 && (
                     <button
                       onClick={() => {
                         if (msg.audio_base64) {

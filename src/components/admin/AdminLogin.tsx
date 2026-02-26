@@ -33,10 +33,11 @@ const AdminLogin = () => {
       if (response.ok) {
         setMessage("✅ Admin login successful!");
 
-        // Save admin tokens
-        localStorage.setItem("admin_access", data.access);
-        localStorage.setItem("admin_refresh", data.refresh);
-        localStorage.setItem("admin_email", formData.email);
+        // Store tokens in sessionStorage (tab-scoped, cleared on close)
+        // instead of localStorage to reduce XSS attack surface
+        sessionStorage.setItem("admin_access", data.access);
+        sessionStorage.setItem("admin_refresh", data.refresh);
+        sessionStorage.setItem("admin_email", formData.email);
 
         setTimeout(() => {
           navigate("/admin/dashboard");
