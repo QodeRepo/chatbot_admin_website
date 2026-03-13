@@ -1,6 +1,7 @@
 // src/components/BotSetup/UserChat.tsx
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
+import { Box, Paper, Button, Typography, Input } from "../../../dists";
 
 interface Message {
   role: "user" | "bot" | "admin" | "system";
@@ -8,7 +9,11 @@ interface Message {
   timestamp: Date;
 }
 
-type HandoverStatus = "bot_active" | "handover_pending" | "handover_active" | "handover_resolved";
+type HandoverStatus =
+  | "bot_active"
+  | "handover_pending"
+  | "handover_active"
+  | "handover_resolved";
 
 const UserChat = () => {
   const { botId } = useParams<{ botId: string }>();
@@ -16,7 +21,8 @@ const UserChat = () => {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
-  const [handoverStatus, setHandoverStatus] = useState<HandoverStatus>("bot_active");
+  const [handoverStatus, setHandoverStatus] =
+    useState<HandoverStatus>("bot_active");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -31,17 +37,21 @@ const UserChat = () => {
   useEffect(() => {
     const createSession = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chat/session/create/`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+        const response = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL}/api/chat/session/create/`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              bot_uuid: botId,
+              user_uuid:
+                localStorage.getItem("user_uuid") || crypto.randomUUID(),
+              metadata: { channel: "web" },
+            }),
           },
-          body: JSON.stringify({
-            bot_uuid: botId,
-            user_uuid: localStorage.getItem("user_uuid") || crypto.randomUUID(),
-            metadata: { channel: "web" },
-          }),
-        });
+        );
 
         const data = await response.json();
 
@@ -60,7 +70,8 @@ const UserChat = () => {
           ...prev,
           {
             role: "system",
-            content: "⚠️ Failed to initialize chat session. Please refresh the page.",
+            content:
+              "⚠️ Failed to initialize chat session. Please refresh the page.",
             timestamp: new Date(),
           },
         ]);
@@ -76,7 +87,6 @@ const UserChat = () => {
     }
   }, [botId]);
 
-
   const handleSend = async () => {
     if (!input.trim() || !sessionToken) return;
 
@@ -90,17 +100,20 @@ const UserChat = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chat/chatbot/stream/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionToken}`,
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/chat/chatbot/stream/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionToken}`,
+          },
+          body: JSON.stringify({
+            question: input,
+            bot_uuid: botId,
+          }),
         },
-        body: JSON.stringify({
-          question: input,
-          bot_uuid: botId,
-        }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error("Failed to send message");
@@ -137,7 +150,8 @@ const UserChat = () => {
                 ...prev,
                 {
                   role: "system",
-                  content: "🤝 Your conversation is being transferred to a human agent for better assistance.",
+                  content:
+                    "🤝 Your conversation is being transferred to a human agent for better assistance.",
                   timestamp: new Date(),
                 },
               ]);
@@ -193,184 +207,468 @@ const UserChat = () => {
     }
   };
 
-  const getMessageStyle = (role: Message["role"]) => {
-    switch (role) {
-      case "user":
-        return "bg-blue-600 text-white ml-auto";
-      case "admin":
-        return "bg-purple-600 text-white mr-auto";
-      case "bot":
-        return "bg-gray-200 text-gray-800 mr-auto";
-      case "system":
-        return "bg-yellow-100 text-yellow-800 mx-auto text-center";
-      default:
-        return "bg-gray-200 text-gray-800";
-    }
-  };
-
   const getStatusBadge = () => {
     switch (handoverStatus) {
       case "bot_active":
         return (
-          <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
-            🤖 Bot Active
-          </span>
+          <Box
+            sx={{
+              bgcolor: "success.light",
+              color: "success.dark",
+              px: 1.5,
+              py: 0.5,
+              borderRadius: 4,
+            }}
+          >
+            <Typography
+              text="🤖 Bot Active"
+              variant="caption"
+              fontWeight={600}
+            />
+          </Box>
         );
       case "handover_pending":
         return (
-          <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">
-            ⏳ Connecting to Agent...
-          </span>
+          <Box
+            sx={{
+              bgcolor: "warning.light",
+              color: "warning.dark",
+              px: 1.5,
+              py: 0.5,
+              borderRadius: 4,
+            }}
+          >
+            <Typography
+              text="⏳ Connecting to Agent..."
+              variant="caption"
+              fontWeight={600}
+            />
+          </Box>
         );
       case "handover_active":
         return (
-          <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">
-            👤 Human Agent Active
-          </span>
+          <Box
+            sx={{
+              bgcolor: "secondary.light",
+              color: "secondary.dark",
+              px: 1.5,
+              py: 0.5,
+              borderRadius: 4,
+            }}
+          >
+            <Typography
+              text="👤 Human Agent Active"
+              variant="caption"
+              fontWeight={600}
+            />
+          </Box>
         );
       case "handover_resolved":
         return (
-          <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
-            ✅ Resolved
-          </span>
+          <Box
+            sx={{
+              bgcolor: "info.light",
+              color: "info.dark",
+              px: 1.5,
+              py: 0.5,
+              borderRadius: 4,
+            }}
+          >
+            <Typography text="✅ Resolved" variant="caption" fontWeight={600} />
+          </Box>
         );
     }
   };
 
   if (!sessionToken) {
     return (
-      <div className="fixed bottom-4 right-4 w-96 max-h-[600px] flex items-center justify-center bg-white shadow-lg rounded-xl p-6">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Initializing chat...</p>
-        </div>
-      </div>
+      <Paper
+        elevation={4}
+        sx={{
+          position: "fixed",
+          bottom: 16,
+          right: 16,
+          width: 384,
+          height: 300,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 3,
+          p: 3,
+          zIndex: 50,
+        }}
+      >
+        <Box
+          sx={{
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 2,
+          }}
+        >
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: "50%",
+              border: "3px solid transparent",
+              borderTopColor: "primary.main",
+              borderBottomColor: "primary.main",
+              animation: "spin 1s linear infinite",
+            }}
+          />
+          <Typography
+            text="Initializing chat..."
+            variant="body2"
+            color="text.secondary"
+          />
+        </Box>
+      </Paper>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 w-96 max-h-[600px] flex flex-col bg-white shadow-2xl rounded-xl overflow-hidden border border-gray-200">
+    <Paper
+      elevation={4}
+      sx={{
+        position: "fixed",
+        bottom: 16,
+        right: 16,
+        width: 384,
+        maxHeight: 600,
+        display: "flex",
+        flexDirection: "column",
+        borderRadius: 3,
+        overflow: "hidden",
+        zIndex: 50,
+      }}
+    >
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4">
-        <div className="flex justify-between items-center mb-2">
-          <h3 className="font-semibold text-lg">Customer Support</h3>
+      <Box
+        sx={{
+          background: (theme) =>
+            `linear-gradient(to right, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+          color: "white",
+          p: 2,
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mb: 1,
+          }}
+        >
+          <Typography
+            text="Customer Support"
+            variant="subtitle1"
+            fontWeight={600}
+          />
           {getStatusBadge()}
-        </div>
-        <p className="text-xs text-blue-100">
-          {handoverStatus === "handover_active"
-            ? "You're chatting with a human agent"
-            : "Powered by AI"}
-        </p>
-      </div>
+        </Box>
+        <Typography
+          text={
+            handoverStatus === "handover_active"
+              ? "You're chatting with a human agent"
+              : "Powered by AI"
+          }
+          variant="caption"
+          sx={{ opacity: 0.9 }}
+        />
+      </Box>
 
       {/* Chat messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+      <Box
+        sx={{
+          flex: 1,
+          overflowY: "auto",
+          p: 2,
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.5,
+          bgcolor: "grey.50",
+        }}
+      >
         {messages.length === 0 && (
-          <div className="text-center py-8">
-            <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">👋</span>
-            </div>
-            <p className="text-gray-600 font-medium">Hi! How can I help you today?</p>
-            <p className="text-sm text-gray-500 mt-2">
-              Ask me anything about our products or services
-            </p>
-          </div>
+          <Box
+            sx={{
+              textAlign: "center",
+              py: 4,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <Box
+              sx={{
+                bgcolor: "info.light",
+                borderRadius: "50%",
+                width: 64,
+                height: 64,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                mb: 2,
+              }}
+            >
+              <span style={{ fontSize: "2rem" }}>👋</span>
+            </Box>
+            <Typography
+              text="Hi! How can I help you today?"
+              variant="body1"
+              fontWeight={500}
+              color="text.primary"
+            />
+            <Typography
+              text="Ask me anything about our products or services"
+              variant="caption"
+              color="text.secondary"
+              sx={{ mt: 1 }}
+            />
+          </Box>
         )}
 
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`flex ${msg.role === "user" ? "justify-end" : msg.role === "system" ? "justify-center" : "justify-start"
-              }`}
-          >
-            <div className={`p-3 rounded-2xl max-w-[80%] ${getMessageStyle(msg.role)}`}>
-              {msg.role === "admin" && (
-                <div className="text-xs font-semibold mb-1 text-purple-200">
-                  👤 Human Agent
-                </div>
-              )}
-              {msg.role === "bot" && (
-                <div className="text-xs font-semibold mb-1 text-gray-600">
-                  🤖 Bot
-                </div>
-              )}
-              <p className="whitespace-pre-wrap break-words text-sm">{msg.content}</p>
-              <div
-                className={`text-xs mt-1 ${msg.role === "user" || msg.role === "admin"
-                  ? "text-white/70"
-                  : msg.role === "system"
-                    ? "text-yellow-700"
-                    : "text-gray-500"
-                  }`}
+        {messages.map((msg, idx) => {
+          const isSystem = msg.role === "system";
+          const isUser = msg.role === "user";
+          const isAdmin = msg.role === "admin";
+          const isBot = msg.role === "bot";
+
+          return (
+            <Box
+              key={idx}
+              sx={{
+                display: "flex",
+                justifyContent: isSystem
+                  ? "center"
+                  : isUser
+                    ? "flex-end"
+                    : "flex-start",
+                width: "100%",
+              }}
+            >
+              <Paper
+                elevation={isUser || isAdmin ? 1 : 0}
+                sx={{
+                  p: 1.5,
+                  borderRadius: 3,
+                  maxWidth: "80%",
+                  display: "flex",
+                  flexDirection: "column",
+                  bgcolor: isSystem
+                    ? "warning.light"
+                    : isUser
+                      ? "primary.main"
+                      : isAdmin
+                        ? "secondary.main"
+                        : "grey.200",
+                  color: isSystem
+                    ? "warning.dark"
+                    : isUser || isAdmin
+                      ? "primary.contrastText"
+                      : "text.primary",
+                }}
               >
-                {msg.timestamp.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </div>
-            </div>
-          </div>
-        ))}
+                {isAdmin && (
+                  <Typography
+                    text="👤 Human Agent"
+                    variant="caption"
+                    fontWeight={600}
+                    sx={{ mb: 0.5, color: "secondary.light" }}
+                  />
+                )}
+                {isBot && (
+                  <Typography
+                    text="🤖 Bot"
+                    variant="caption"
+                    fontWeight={600}
+                    sx={{ mb: 0.5, color: "text.secondary" }}
+                  />
+                )}
+
+                <Typography
+                  text={msg.content}
+                  variant="body2"
+                  sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}
+                />
+
+                <Typography
+                  text={msg.timestamp.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                  variant="caption"
+                  sx={{
+                    mt: 0.5,
+                    alignSelf: isSystem ? "center" : "flex-end",
+                    color:
+                      isUser || isAdmin
+                        ? "rgba(255,255,255,0.7)"
+                        : isSystem
+                          ? "warning.dark"
+                          : "text.disabled",
+                  }}
+                />
+              </Paper>
+            </Box>
+          );
+        })}
 
         {loading && (
-          <div className="flex justify-start">
-            <div className="p-3 rounded-2xl bg-gray-200 text-gray-800 max-w-[80%]">
-              <div className="flex items-center gap-2">
-                <div className="flex gap-1">
-                  <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce delay-100"></div>
-                  <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce delay-200"></div>
-                </div>
-                <span className="text-sm">
-                  {handoverStatus === "handover_active" ? "Agent is typing..." : "Thinking..."}
-                </span>
-              </div>
-            </div>
-          </div>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "flex-start",
+              width: "100%",
+            }}
+          >
+            <Paper
+              elevation={0}
+              sx={{
+                p: 1.5,
+                borderRadius: 3,
+                maxWidth: "80%",
+                bgcolor: "grey.200",
+              }}
+            >
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Box sx={{ display: "flex", gap: 0.5 }}>
+                  <Box
+                    sx={{
+                      width: 6,
+                      height: 6,
+                      bgcolor: "grey.500",
+                      borderRadius: "50%",
+                      animation: "pulse 1.5s infinite",
+                    }}
+                  />
+                  <Box
+                    sx={{
+                      width: 6,
+                      height: 6,
+                      bgcolor: "grey.500",
+                      borderRadius: "50%",
+                      animation: "pulse 1.5s infinite 200ms",
+                    }}
+                  />
+                  <Box
+                    sx={{
+                      width: 6,
+                      height: 6,
+                      bgcolor: "grey.500",
+                      borderRadius: "50%",
+                      animation: "pulse 1.5s infinite 400ms",
+                    }}
+                  />
+                </Box>
+                <Typography
+                  text={
+                    handoverStatus === "handover_active"
+                      ? "Agent is typing..."
+                      : "Thinking..."
+                  }
+                  variant="caption"
+                  color="text.primary"
+                />
+              </Box>
+            </Paper>
+          </Box>
         )}
 
         <div ref={messagesEndRef} />
-      </div>
+      </Box>
 
       {/* Input area */}
-      <div className="bg-white border-t p-3">
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          p: 1.5,
+          borderTop: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+        }}
+      >
         {handoverStatus === "handover_active" && (
-          <div className="bg-purple-50 border border-purple-200 rounded-lg p-2 mb-2 text-xs text-purple-800">
-            💬 You're chatting with a human agent who will assist you
-          </div>
-        )}
-        <div className="flex gap-2">
-          <input
-            type="text"
-            className="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder={
-              handoverStatus === "handover_active"
-                ? "Message the agent..."
-                : "Type your message..."
-            }
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
+          <Box
+            sx={{
+              bgcolor: "secondary.light",
+              border: "1px solid",
+              borderColor: "secondary.main",
+              borderRadius: 2,
+              p: 1,
+              mb: 1.5,
             }}
-            disabled={loading}
-          />
-          <button
+          >
+            <Typography
+              text="💬 You're chatting with a human agent who will assist you"
+              variant="caption"
+              color="secondary.dark"
+            />
+          </Box>
+        )}
+
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <Box sx={{ flex: 1 }}>
+            <Input
+              name="user-chat-input"
+              label=""
+              fullWidth
+              placeholder={
+                handoverStatus === "handover_active"
+                  ? "Message the agent..."
+                  : "Type your message..."
+              }
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={
+                ((e: React.KeyboardEvent<HTMLInputElement>) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }) as any
+              }
+              disabled={loading}
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 2,
+                },
+              }}
+            />
+          </Box>
+
+          <Button
+            label={loading ? "..." : "Send"}
             onClick={handleSend}
             disabled={loading || !input.trim()}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-5 py-2 rounded-lg hover:from-blue-700 hover:to-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
-          >
-            {loading ? "..." : "Send"}
-          </button>
-        </div>
-        <p className="text-xs text-gray-400 mt-2 text-center">
-          Press Enter to send • Shift + Enter for new line
-        </p>
-      </div>
-    </div>
+            variant="contained"
+            color="primary"
+            sx={{
+              borderRadius: 2,
+              px: 3,
+              minWidth: "auto",
+              background: (theme) =>
+                `linear-gradient(to right, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+              "&:hover": {
+                background: (theme) =>
+                  `linear-gradient(to right, ${theme.palette.primary.dark}, ${theme.palette.secondary.dark})`,
+              },
+            }}
+          />
+        </Box>
+
+        <Typography
+          text="Press Enter to send • Shift + Enter for new line"
+          variant="caption"
+          color="text.disabled"
+          textAlign="center"
+          sx={{ mt: 1 }}
+        />
+      </Box>
+    </Paper>
   );
 };
 

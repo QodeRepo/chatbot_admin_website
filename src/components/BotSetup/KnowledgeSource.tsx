@@ -1,6 +1,6 @@
-// src/components/BotKnowledge/KnowledgeSource.tsx
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Box, Paper, Button, Typography, Input, Select } from "../../../dists";
 
 const KnowledgeSource = () => {
   const { workspaceId, botId } = useParams();
@@ -17,20 +17,23 @@ const KnowledgeSource = () => {
     try {
       const token = localStorage.getItem("access");
 
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/bot/knowledge-add/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/bot/knowledge-add/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title,
+            description,
+            resource_type: resourceType,
+            url,
+            bot_id: botId,
+          }),
         },
-        body: JSON.stringify({
-          title,
-          description,
-          resource_type: resourceType,
-          url,
-          bot_id: botId,
-        }),
-      });
+      );
 
       const data = await response.json();
 
@@ -47,53 +50,97 @@ const KnowledgeSource = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-      <form onSubmit={handleSubmit} className="w-full max-w-lg p-6 bg-white shadow-md rounded-2xl">
-        <h2 className="text-2xl font-bold mb-4 text-center">Add Knowledge Source</h2>
-
-        <select
-          value={resourceType}
-          onChange={(e) => setResourceType(e.target.value)}
-          className="w-full mb-3 p-2 border rounded-lg"
+    <Box
+      sx={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        bgcolor: "grey.50",
+        px: 2,
+      }}
+    >
+      <Paper
+        elevation={3}
+        sx={{
+          width: "100%",
+          maxWidth: 500,
+          p: 4,
+          borderRadius: 4,
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
+      >
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}
         >
-          <option value="web">Website</option>
-          <option value="pdf">PDF</option>
-          <option value="docs">Document</option>
-        </select>
+          <Typography
+            text="Add Knowledge Source"
+            variant="h5"
+            fontWeight={700}
+            textAlign="center"
+            sx={{ mb: 1 }}
+          />
 
-        <input
-          type="text"
-          placeholder="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full mb-3 p-2 border rounded-lg"
-          required
-        />
+          <Select
+            label="Resource Type"
+            value={resourceType}
+            onChange={(val) => setResourceType(val)}
+            options={[
+              { value: "web", label: "Website" },
+              { value: "pdf", label: "PDF" },
+              { value: "docs", label: "Document" },
+            ]}
+            fullWidth
+          />
 
-        <textarea
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="w-full mb-3 p-2 border rounded-lg"
-        />
+          <Input
+            name="title"
+            label="Title"
+            type="text"
+            placeholder="e.g. Terms of Service"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            fullWidth
+          />
 
-        <input
-          type="url"
-          placeholder="Resource URL"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          className="w-full mb-3 p-2 border rounded-lg"
-          required
-        />
+          <Input
+            name="description"
+            label="Description"
+            placeholder="Brief description of the source..."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            fullWidth
+            multiline
+            rows={3}
+          />
 
-        <button
-          type="submit"
-          className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition"
-        >
-          Save Knowledge
-        </button>
-      </form>
-    </div>
+          <Input
+            name="url"
+            label="Resource URL"
+            type="url"
+            placeholder="https://example.com/terms"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            required
+            fullWidth
+          />
+
+          <Button
+            type="submit"
+            label="Save Knowledge"
+            variant="contained"
+            color="success"
+            fullWidth
+            sx={{ mt: 1, py: 1.5, borderRadius: 2 }}
+          />
+        </Box>
+      </Paper>
+    </Box>
   );
 };
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Box, Paper, Button, Typography, Input } from "../../../dists";
 
 const CompanySetup = () => {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ const CompanySetup = () => {
             ...formData,
             workspace_id: workspaceId, // 👈 send workspace id
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -59,46 +60,85 @@ const CompanySetup = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm p-6 bg-white shadow-md rounded-2xl"
+    <Box
+      sx={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        bgcolor: "grey.50",
+        px: 2,
+      }}
+    >
+      <Paper
+        elevation={3}
+        sx={{
+          width: "100%",
+          maxWidth: 400,
+          p: 4,
+          borderRadius: 4,
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
       >
-        <h2 className="text-2xl font-bold mb-4 text-center">Company Setup</h2>
-
-        <input
-          type="text"
-          name="company_name"
-          placeholder="Company Name"
-          value={formData.company_name}
-          onChange={handleChange}
-          required
-          className="w-full mb-3 p-2 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
-        />
-
-        <input
-          type="url"
-          name="website_url"
-          placeholder="Website URL"
-          value={formData.website_url}
-          onChange={handleChange}
-          required
-          className="w-full mb-3 p-2 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
-        />
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition"
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{ display: "flex", flexDirection: "column", gap: 2 }}
         >
-          {loading ? "Collecting info..." : "Save & Collect Info"}
-        </button>
+          <Typography
+            text="Company Setup"
+            variant="h5"
+            fontWeight={700}
+            textAlign="center"
+            sx={{ mb: 2 }}
+          />
 
-        {message && (
-          <p className="mt-4 text-center text-sm text-gray-700">{message}</p>
-        )}
-      </form>
-    </div>
+          <Input
+            name="company_name"
+            label="Company Name"
+            type="text"
+            placeholder="e.g. Acme Corp"
+            value={formData.company_name}
+            onChange={handleChange}
+            required
+            fullWidth
+          />
+
+          <Input
+            name="website_url"
+            label="Website URL"
+            type="url"
+            placeholder="https://example.com"
+            value={formData.website_url}
+            onChange={handleChange}
+            required
+            fullWidth
+          />
+
+          <Button
+            type="submit"
+            label={loading ? "Collecting info..." : "Save & Collect Info"}
+            disabled={loading}
+            variant="contained"
+            color="success"
+            fullWidth
+            sx={{ mt: 1, py: 1.5, borderRadius: 2 }}
+          />
+
+          {message && (
+            <Typography
+              text={message}
+              variant="body2"
+              textAlign="center"
+              color={message.startsWith("✅") ? "success.main" : "error.main"}
+              sx={{ mt: 2 }}
+            />
+          )}
+        </Box>
+      </Paper>
+    </Box>
   );
 };
 

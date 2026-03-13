@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { Box, Paper, Button, Typography } from "../../../dists";
+
 interface Handover {
   id: string;
   user_uuid: string;
@@ -20,7 +22,9 @@ interface Handover {
 const AdminDashboard = () => {
   const [handovers, setHandovers] = useState<Handover[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"all" | "pending" | "assigned" | "resolved">("all");
+  const [filter, setFilter] = useState<
+    "all" | "pending" | "assigned" | "resolved"
+  >("all");
   const navigate = useNavigate();
 
   const fetchHandovers = async () => {
@@ -32,11 +36,14 @@ const AdminDashboard = () => {
         return;
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/chat/admin/handovers/`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/chat/admin/handovers/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      });
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -85,7 +92,7 @@ const AdminDashboard = () => {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ admin_email: adminEmail }),
-        }
+        },
       );
 
       if (response.ok) {
@@ -112,7 +119,7 @@ const AdminDashboard = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       if (response.ok) {
@@ -129,242 +136,658 @@ const AdminDashboard = () => {
   // Ensure handovers is always an array before filtering
   const filteredHandovers = Array.isArray(handovers)
     ? handovers.filter((h) => {
-      if (filter === "all") return true;
-      const status = h.handover_status;
-      if (filter === "pending") return status === "PENDING_HANDOVER";
-      if (filter === "assigned") return status === "HANDOVER_ACTIVE" || status === "HANDED_OVER";
-      if (filter === "resolved") return status === "HANDOVER_RESOLVED";
-      return false;
-    })
+        if (filter === "all") return true;
+        const status = h.handover_status;
+        if (filter === "pending") return status === "PENDING_HANDOVER";
+        if (filter === "assigned")
+          return status === "HANDOVER_ACTIVE" || status === "HANDED_OVER";
+        if (filter === "resolved") return status === "HANDOVER_RESOLVED";
+        return false;
+      })
     : [];
-
-
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-xl">Loading handovers...</div>
-      </div>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "100vh",
+          bgcolor: "background.default",
+        }}
+      >
+        <Typography
+          text="Loading handovers..."
+          variant="h6"
+          color="text.secondary"
+        />
+      </Box>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* WhatsApp-style Header */}
-      <div className="bg-[#075E54] text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-                <svg className="w-6 h-6 text-[#075E54]" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
-                </svg>
-              </div>
-              <div>
-                <h1 className="text-xl font-semibold">Admin Support</h1>
-                <p className="text-xs text-green-100">
-                  {Array.isArray(handovers) ? handovers.length : 0} conversations
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition backdrop-blur-sm"
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default", pb: 6 }}>
+      {/* Header */}
+      <Box
+        sx={{
+          bgcolor: "primary.main",
+          color: "white",
+          boxShadow: 2,
+          mb: 4,
+        }}
+      >
+        <Box
+          sx={{
+            maxWidth: 1200,
+            mx: "auto",
+            px: { xs: 2, sm: 3 },
+            py: 2,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                bgcolor: "white",
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "primary.main",
+              }}
             >
-              Logout
-            </button>
-          </div>
-        </div>
-      </div>
+              <svg
+                width="24"
+                height="24"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+              </svg>
+            </Box>
+            <Box>
+              <Typography
+                text="Admin Support"
+                variant="h6"
+                fontWeight={600}
+                sx={{ color: "white", lineHeight: 1.2 }}
+              />
+              <Typography
+                text={`${Array.isArray(handovers) ? handovers.length : 0} conversations`}
+                variant="caption"
+                sx={{ color: "rgba(255,255,255,0.8)" }}
+              />
+            </Box>
+          </Box>
+          <Button
+            label="Logout"
+            onClick={handleLogout}
+            variant="outlined"
+            sx={{
+              color: "white",
+              borderColor: "rgba(255,255,255,0.5)",
+              "&:hover": {
+                borderColor: "white",
+                bgcolor: "rgba(255,255,255,0.1)",
+              },
+            }}
+          />
+        </Box>
+      </Box>
 
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        {/* Stats Cards - WhatsApp Style */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white p-5 rounded-2xl shadow-md hover:shadow-lg transition">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm text-gray-500 font-medium">Total</div>
-                <div className="text-3xl font-bold text-gray-800">
-                  {Array.isArray(handovers) ? handovers.length : 0}
-                </div>
-              </div>
-              <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+      <Box sx={{ maxWidth: 1200, mx: "auto", px: { xs: 2, sm: 3 } }}>
+        {/* Stats Cards */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, 1fr)",
+              md: "repeat(4, 1fr)",
+            },
+            gap: 2,
+            mb: 4,
+          }}
+        >
+          {/* Total Card */}
+          <Paper elevation={1} sx={{ p: 3, borderRadius: 3 }}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Box>
+                <Typography
+                  text="Total"
+                  variant="body2"
+                  color="text.secondary"
+                  fontWeight={500}
+                />
+                <Typography
+                  text={String(Array.isArray(handovers) ? handovers.length : 0)}
+                  variant="h4"
+                  fontWeight={700}
+                  color="text.primary"
+                />
+              </Box>
+              <Box
+                sx={{
+                  width: 48,
+                  height: 48,
+                  bgcolor: "grey.100",
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "text.secondary",
+                }}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                  />
                 </svg>
-              </div>
-            </div>
-          </div>
+              </Box>
+            </Box>
+          </Paper>
 
-          <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-5 rounded-2xl shadow-md hover:shadow-lg transition text-white">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium opacity-90">Pending</div>
-                <div className="text-3xl font-bold">
-                  {Array.isArray(handovers) ? handovers.filter((h) => h.handover_status === "PENDING_HANDOVER").length : 0}
-                </div>
-              </div>
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+          {/* Pending Card */}
+          <Paper
+            elevation={1}
+            sx={{
+              p: 3,
+              borderRadius: 3,
+              backgroundImage: (theme) =>
+                `linear-gradient(to bottom right, ${theme.palette.warning.light}, ${theme.palette.warning.main})`,
+              color: "white",
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Box>
+                <Typography
+                  text="Pending"
+                  variant="body2"
+                  sx={{ opacity: 0.9 }}
+                  fontWeight={500}
+                />
+                <Typography
+                  text={String(
+                    Array.isArray(handovers)
+                      ? handovers.filter(
+                          (h) => h.handover_status === "PENDING_HANDOVER",
+                        ).length
+                      : 0,
+                  )}
+                  variant="h4"
+                  fontWeight={700}
+                  sx={{ color: "white" }}
+                />
+              </Box>
+              <Box
+                sx={{
+                  width: 48,
+                  height: 48,
+                  bgcolor: "rgba(255,255,255,0.2)",
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                    clipRule="evenodd"
+                  />
                 </svg>
-              </div>
-            </div>
-          </div>
+              </Box>
+            </Box>
+          </Paper>
 
-          <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-5 rounded-2xl shadow-md hover:shadow-lg transition text-white">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium opacity-90">Active</div>
-                <div className="text-3xl font-bold">
-                  {Array.isArray(handovers) ? handovers.filter((h) => h.handover_status === "HANDOVER_ACTIVE" || h.handover_status === "HANDED_OVER").length : 0}
-                </div>
-              </div>
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          {/* Active Card */}
+          <Paper
+            elevation={1}
+            sx={{
+              p: 3,
+              borderRadius: 3,
+              backgroundImage: (theme) =>
+                `linear-gradient(to bottom right, ${theme.palette.primary.light}, ${theme.palette.primary.main})`,
+              color: "white",
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Box>
+                <Typography
+                  text="Active"
+                  variant="body2"
+                  sx={{ opacity: 0.9 }}
+                  fontWeight={500}
+                />
+                <Typography
+                  text={String(
+                    Array.isArray(handovers)
+                      ? handovers.filter(
+                          (h) =>
+                            h.handover_status === "HANDOVER_ACTIVE" ||
+                            h.handover_status === "HANDED_OVER",
+                        ).length
+                      : 0,
+                  )}
+                  variant="h4"
+                  fontWeight={700}
+                  sx={{ color: "white" }}
+                />
+              </Box>
+              <Box
+                sx={{
+                  width: 48,
+                  height: 48,
+                  bgcolor: "rgba(255,255,255,0.2)",
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
                   <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
                   <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z" />
                 </svg>
-              </div>
-            </div>
-          </div>
+              </Box>
+            </Box>
+          </Paper>
 
-          <div className="bg-gradient-to-br from-green-400 to-emerald-600 p-5 rounded-2xl shadow-md hover:shadow-lg transition text-white">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-medium opacity-90">Resolved</div>
-                <div className="text-3xl font-bold">
-                  {Array.isArray(handovers) ? handovers.filter((h) => h.handover_status === "HANDOVER_RESOLVED").length : 0}
-                </div>
-              </div>
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Filters - WhatsApp Style */}
-        <div className="bg-white rounded-2xl shadow-md p-2 mb-4">
-          <div className="flex gap-2">
-            {[
-              { key: "all", label: "All Chats", icon: "💬" },
-              { key: "pending", label: "Pending", icon: "⏳" },
-              { key: "assigned", label: "Active", icon: "🔵" },
-              { key: "resolved", label: "Resolved", icon: "✅" },
-            ].map((item) => (
-              <button
-                key={item.key}
-                onClick={() => setFilter(item.key as any)}
-                className={`flex-1 px-4 py-3 rounded-xl font-medium transition ${filter === item.key
-                  ? "bg-[#075E54] text-white shadow-md"
-                  : "text-gray-600 hover:bg-gray-100"
-                  }`}
+          {/* Resolved Card */}
+          <Paper
+            elevation={1}
+            sx={{
+              p: 3,
+              borderRadius: 3,
+              backgroundImage: (theme) =>
+                `linear-gradient(to bottom right, ${theme.palette.success.light}, ${theme.palette.success.main})`,
+              color: "white",
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <Box>
+                <Typography
+                  text="Resolved"
+                  variant="body2"
+                  sx={{ opacity: 0.9 }}
+                  fontWeight={500}
+                />
+                <Typography
+                  text={String(
+                    Array.isArray(handovers)
+                      ? handovers.filter(
+                          (h) => h.handover_status === "HANDOVER_RESOLVED",
+                        ).length
+                      : 0,
+                  )}
+                  variant="h4"
+                  fontWeight={700}
+                  sx={{ color: "white" }}
+                />
+              </Box>
+              <Box
+                sx={{
+                  width: 48,
+                  height: 48,
+                  bgcolor: "rgba(255,255,255,0.2)",
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                <span className="mr-2">{item.icon}</span>
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Conversation List - WhatsApp Style */}
-        <div className="bg-white rounded-2xl shadow-md overflow-hidden">
-          {filteredHandovers.length === 0 ? (
-            <div className="p-12 text-center">
-              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-              </div>
-              <p className="text-gray-500 text-lg">No conversations found</p>
-              <p className="text-gray-400 text-sm mt-1">New handovers will appear here</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-gray-100">
-              {filteredHandovers.map((handover) => (
-                <div
-                  key={handover.id}
-                  className="p-4 hover:bg-gray-50 transition cursor-pointer"
-                  onClick={() => navigate(`/admin/chat/${handover.id}`)}
+                <svg
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
                 >
-                  <div className="flex items-center gap-4">
-                    {/* Avatar */}
-                    <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
-                      {handover.user_uuid.substring(0, 2).toUpperCase()}
-                    </div>
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </Box>
+            </Box>
+          </Paper>
+        </Box>
 
-                    {/* Conversation Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-semibold text-gray-900 truncate">
-                          {handover.user_uuid}
-                        </h3>
-                        <span className="text-xs text-gray-500 ml-2 flex-shrink-0">
-                          {new Date(handover.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-500 truncate">
-                          Bot: {handover.bot_id.substring(0, 20)}...
-                        </p>
-                        <div className="flex items-center gap-2 ml-2">
-                          {handover.handover_status === "PENDING_HANDOVER" && (
-                            <span className="px-2 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">
-                              New
-                            </span>
-                          )}
-                          {(handover.handover_status === "HANDOVER_ACTIVE" || handover.handover_status === "HANDED_OVER") && (
-                            <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
-                              Active
-                            </span>
-                          )}
-                          {handover.handover_status === "HANDOVER_RESOLVED" && (
-                            <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
-                              Resolved
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+        {/* Filters */}
+        <Paper elevation={1} sx={{ p: 1, mb: 4, borderRadius: 3 }}>
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+            {[
+              { key: "all", label: "💬 All Chats" },
+              { key: "pending", label: "⏳ Pending" },
+              { key: "assigned", label: "🔵 Active" },
+              { key: "resolved", label: "✅ Resolved" },
+            ].map((item) => (
+              <Button
+                key={item.key}
+                label={item.label}
+                variant={filter === item.key ? "contained" : "text"}
+                color={filter === item.key ? "primary" : "inherit"}
+                onClick={() => setFilter(item.key as any)}
+                sx={{
+                  flex: 1,
+                  minWidth: { xs: "calc(50% - 8px)", sm: "auto" },
+                  py: 1.5,
+                  borderRadius: 2,
+                  fontWeight: 600,
+                }}
+              />
+            ))}
+          </Box>
+        </Paper>
 
-                    {/* Actions */}
-                    <div className="flex gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                      {handover.handover_status === "PENDING_HANDOVER" && (
-                        <button
-                          onClick={() => handleAssignToMe(handover.id)}
-                          className="px-4 py-2 bg-[#075E54] text-white rounded-full text-sm font-medium hover:bg-[#064e46] transition"
-                        >
-                          Accept
-                        </button>
-                      )}
-                      {(handover.handover_status === "HANDOVER_ACTIVE" || handover.handover_status === "HANDED_OVER") && (
-                        <>
-                          <button
-                            onClick={() => navigate(`/admin/chat/${handover.id}`)}
-                            className="px-4 py-2 bg-[#25D366] text-white rounded-full text-sm font-medium hover:bg-[#20bd5a] transition"
+        {/* Conversation List */}
+        <Paper elevation={1} sx={{ borderRadius: 3, overflow: "hidden" }}>
+          {filteredHandovers.length === 0 ? (
+            <Box
+              sx={{
+                py: 10,
+                textAlign: "center",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+              }}
+            >
+              <Box
+                sx={{
+                  width: 80,
+                  height: 80,
+                  bgcolor: "grey.100",
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  mb: 2,
+                  color: "grey.400",
+                }}
+              >
+                <svg
+                  width="40"
+                  height="40"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
+                </svg>
+              </Box>
+              <Typography
+                text="No conversations found"
+                variant="h6"
+                color="text.secondary"
+              />
+              <Typography
+                text="New handovers will appear here"
+                variant="body2"
+                color="text.disabled"
+                sx={{ mt: 1 }}
+              />
+            </Box>
+          ) : (
+            <Box sx={{ display: "flex", flexDirection: "column" }}>
+              {filteredHandovers.map((handover, index) => (
+                <Box
+                  key={handover.id}
+                  onClick={() => navigate(`/admin/chat/${handover.id}`)}
+                  sx={{
+                    p: 2.5,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 3,
+                    borderBottom:
+                      index < filteredHandovers.length - 1
+                        ? "1px solid"
+                        : "none",
+                    borderColor: "divider",
+                    cursor: "pointer",
+                    "&:hover": { bgcolor: "action.hover" },
+                    transition: "background-color 0.2s",
+                  }}
+                >
+                  {/* Avatar */}
+                  <Box
+                    sx={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: "50%",
+                      backgroundImage: (theme) =>
+                        `linear-gradient(to bottom right, ${theme.palette.secondary.light}, ${theme.palette.secondary.main})`,
+                      color: "white",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontWeight: "bold",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {handover.user_uuid.substring(0, 2).toUpperCase()}
+                  </Box>
+
+                  {/* Conversation Info */}
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        mb: 0.5,
+                      }}
+                    >
+                      <Typography
+                        text={handover.user_uuid}
+                        variant="subtitle1"
+                        fontWeight={600}
+                        sx={{
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      />
+                      <Typography
+                        text={new Date(handover.created_at).toLocaleTimeString(
+                          [],
+                          { hour: "2-digit", minute: "2-digit" },
+                        )}
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ flexShrink: 0, ml: 2 }}
+                      />
+                    </Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Typography
+                        text={`Bot: ${handover.bot_id.substring(0, 20)}...`}
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      />
+                      <Box
+                        sx={{ ml: 2, flexShrink: 0, display: "flex", gap: 1 }}
+                      >
+                        {handover.handover_status === "PENDING_HANDOVER" && (
+                          <Box
+                            sx={{
+                              px: 1.5,
+                              py: 0.5,
+                              bgcolor: "warning.light",
+                              color: "warning.dark",
+                              borderRadius: 4,
+                            }}
                           >
-                            Open
-                          </button>
-                          <button
-                            onClick={() => handleResolve(handover.id)}
-                            className="px-4 py-2 bg-purple-600 text-white rounded-full text-sm font-medium hover:bg-purple-700 transition"
+                            <Typography
+                              text="New"
+                              variant="caption"
+                              fontWeight={600}
+                            />
+                          </Box>
+                        )}
+                        {(handover.handover_status === "HANDOVER_ACTIVE" ||
+                          handover.handover_status === "HANDED_OVER") && (
+                          <Box
+                            sx={{
+                              px: 1.5,
+                              py: 0.5,
+                              bgcolor: "info.light",
+                              color: "info.dark",
+                              borderRadius: 4,
+                            }}
                           >
-                            Resolve
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                            <Typography
+                              text="Active"
+                              variant="caption"
+                              fontWeight={600}
+                            />
+                          </Box>
+                        )}
+                        {handover.handover_status === "HANDOVER_RESOLVED" && (
+                          <Box
+                            sx={{
+                              px: 1.5,
+                              py: 0.5,
+                              bgcolor: "success.light",
+                              color: "success.dark",
+                              borderRadius: 4,
+                            }}
+                          >
+                            <Typography
+                              text="Resolved"
+                              variant="caption"
+                              fontWeight={600}
+                            />
+                          </Box>
+                        )}
+                      </Box>
+                    </Box>
+                  </Box>
+
+                  {/* Actions */}
+                  <Box
+                    sx={{ display: "flex", gap: 1, flexShrink: 0 }}
+                    onClick={(e: any) => e.stopPropagation()}
+                  >
+                    {handover.handover_status === "PENDING_HANDOVER" && (
+                      <Button
+                        label="Accept"
+                        onClick={() => handleAssignToMe(handover.id)}
+                        variant="contained"
+                        color="primary"
+                        sx={{
+                          borderRadius: "20px",
+                          px: 2,
+                          py: 0.5,
+                          minHeight: "32px",
+                          fontSize: "0.875rem",
+                        }}
+                      />
+                    )}
+                    {(handover.handover_status === "HANDOVER_ACTIVE" ||
+                      handover.handover_status === "HANDED_OVER") && (
+                      <>
+                        <Button
+                          label="Open"
+                          onClick={() => navigate(`/admin/chat/${handover.id}`)}
+                          variant="contained"
+                          color="success"
+                          sx={{
+                            borderRadius: "20px",
+                            px: 2,
+                            py: 0.5,
+                            minHeight: "32px",
+                            fontSize: "0.875rem",
+                          }}
+                        />
+                        <Button
+                          label="Resolve"
+                          onClick={() => handleResolve(handover.id)}
+                          variant="contained"
+                          color="secondary"
+                          sx={{
+                            borderRadius: "20px",
+                            px: 2,
+                            py: 0.5,
+                            minHeight: "32px",
+                            fontSize: "0.875rem",
+                            bgcolor: "#9333ea",
+                            "&:hover": { bgcolor: "#7e22ce" },
+                          }}
+                        />
+                      </>
+                    )}
+                  </Box>
+                </Box>
               ))}
-            </div>
+            </Box>
           )}
-        </div>
-      </div>
-    </div>
+        </Paper>
+      </Box>
+    </Box>
   );
 };
 

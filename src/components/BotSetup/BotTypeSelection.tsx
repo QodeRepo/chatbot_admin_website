@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
+import { Box, Paper, Typography } from "../../../dists";
 
 const BOT_TYPES = [
   { value: "support", label: "Customer Support Bot" },
@@ -17,19 +18,22 @@ const BotTypeSelection = () => {
     const token = localStorage.getItem("access");
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/bot/create/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/bot/create/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: `${botType} Bot`,
+            description: `Auto-generated ${botType} bot`,
+            workspace_id: workspaceId,
+            bot_type: botType,
+          }),
         },
-        body: JSON.stringify({
-          title: `${botType} Bot`,
-          description: `Auto-generated ${botType} bot`,
-          workspace_id: workspaceId,
-          bot_type: botType,
-        }),
-      });
+      );
 
       const data = await response.json();
 
@@ -46,24 +50,83 @@ const BotTypeSelection = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-6">
-      <h2 className="text-2xl font-bold mb-6">Select Your Bot Type</h2>
+    <Box
+      sx={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        bgcolor: "grey.50",
+        p: 3,
+      }}
+    >
+      <Typography
+        text="Select Your Bot Type"
+        variant="h4"
+        fontWeight={700}
+        textAlign="center"
+        sx={{ mb: 4 }}
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 w-full max-w-3xl">
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, 1fr)",
+            md: "repeat(3, 1fr)",
+          },
+          gap: 3,
+          width: "100%",
+          maxWidth: 900,
+        }}
+      >
         {BOT_TYPES.map((bot) => (
-          <button
+          <Paper
             key={bot.value}
-            onClick={() => handleBotSelect(bot.value)}
-            className="p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition border border-gray-200 hover:border-blue-400"
+            elevation={1}
+            sx={{
+              p: 3,
+              borderRadius: 4,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              justifyContent: "flex-start",
+              cursor: "pointer",
+              border: "1px solid",
+              borderColor: "divider",
+              transition: "all 0.2s ease-in-out",
+              "&:hover": {
+                boxShadow: 3,
+                borderColor: "primary.main",
+                transform: "translateY(-4px)",
+              },
+            }}
+            // Need to add an onClick handler on the Paper itself or wrap it in a Button
+            // Wrapping the whole Paper's content in a button is visually cleaner with standard Mui setup:
           >
-            <h3 className="text-lg font-semibold">{bot.label}</h3>
-            <p className="text-sm text-gray-500 mt-2">
-              Click to create a {bot.label}.
-            </p>
-          </button>
+            <Box
+              onClick={() => handleBotSelect(bot.value)}
+              sx={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <Typography text={bot.label} variant="h6" fontWeight={600} />
+              <Typography
+                text={`Click to create a ${bot.label}.`}
+                variant="body2"
+                color="text.secondary"
+                sx={{ mt: 1 }}
+              />
+            </Box>
+          </Paper>
         ))}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };
 
