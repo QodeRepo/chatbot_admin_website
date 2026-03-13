@@ -1,6 +1,7 @@
 // src/components/auth/Signup.tsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Box, Paper, Button, Typography, Input } from "../../../dists";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -23,11 +24,14 @@ const Signup = () => {
     setMessage(null);
 
     try {
-      const response = await fetch("http://localhost:8000/api/accounts/signup/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/accounts/signup/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        },
+      );
 
       const data = await response.json();
 
@@ -57,56 +61,117 @@ const Signup = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm p-6 bg-white shadow-md rounded-2xl"
+    <Box
+      sx={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        bgcolor: "grey.50",
+        px: 2,
+      }}
+    >
+      <Paper
+        elevation={3}
+        sx={{
+          width: "100%",
+          maxWidth: 400,
+          p: 4,
+          borderRadius: 4,
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
       >
-        <h2 className="text-2xl font-bold mb-4 text-center">Sign Up</h2>
-
-        <input
-          type="text"
-          name="full_name"
-          placeholder="Full Name"
-          value={formData.full_name}
-          onChange={handleChange}
-          required
-          className="w-full mb-3 p-2 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
-        />
-
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-          className="w-full mb-3 p-2 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
-        />
-
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
-          required
-          className="w-full mb-3 p-2 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
-        />
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{ display: "flex", flexDirection: "column", gap: 2 }}
         >
-          {loading ? "Signing up..." : "Sign Up"}
-        </button>
+          <Typography
+            text="Sign Up"
+            variant="h5"
+            fontWeight={700}
+            textAlign="center"
+            sx={{ mb: 2 }}
+          />
 
-        {message && (
-          <p className="mt-4 text-center text-sm text-gray-700">{message}</p>
-        )}
-      </form>
-    </div>
+          <Input
+            name="full_name"
+            label="Full Name"
+            type="text"
+            placeholder="John Doe"
+            value={formData.full_name}
+            onChange={handleChange}
+            required
+            fullWidth
+          />
+
+          <Input
+            name="email"
+            label="Email Address"
+            type="email"
+            placeholder="name@example.com"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            fullWidth
+          />
+
+          <Input
+            name="password"
+            label="Password"
+            type="password"
+            placeholder="••••••••"
+            value={formData.password}
+            onChange={handleChange}
+            required
+            fullWidth
+          />
+
+          <Button
+            type="submit"
+            label={loading ? "Signing up..." : "Sign Up"}
+            disabled={loading}
+            variant="contained"
+            color="primary"
+            fullWidth
+            sx={{ mt: 1, py: 1.5, borderRadius: 2 }}
+          />
+
+          {message && (
+            <Typography
+              text={message}
+              variant="body2"
+              textAlign="center"
+              color={message.startsWith("✅") ? "success.main" : "error.main"}
+              sx={{ mt: 2 }}
+            />
+          )}
+
+          {/* Optional existing login link if you want it (just matched to style) */}
+          <Box sx={{ mt: 2, textAlign: "center" }}>
+            <Typography
+              text="Already have an account? "
+              variant="body2"
+              color="text.secondary"
+              sx={{ display: "inline" }}
+            />
+            <Typography
+              text="Login"
+              variant="body2"
+              color="primary.main"
+              sx={{
+                display: "inline",
+                cursor: "pointer",
+                "&:hover": { textDecoration: "underline" },
+              }}
+              onClick={() => navigate("/admin/login")}
+            />
+          </Box>
+        </Box>
+      </Paper>
+    </Box>
   );
 };
 

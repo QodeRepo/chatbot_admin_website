@@ -1,0 +1,20 @@
+export declare const zIndexTokens: {
+    mobileStepper: number;
+    fab: number;
+    speedDial: number;
+    appBar: number;
+    drawer: number;
+    modal: number;
+    snackbar: number;
+    tooltip: number;
+    base: number;
+    dropdown: number;
+    sticky: number;
+    fixed: number;
+    modalBackdrop: number;
+    modalForeground: number;
+    popover: number;
+    overlay: number;
+    max: number;
+};
+export type ZIndexTokens = typeof zIndexTokens;

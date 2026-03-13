@@ -1,0 +1,20 @@
+import { ButtonProps } from '@mui/material';
+import { ReactNode } from 'react';
+export type MyButtonProps = {
+    label: string;
+    onClick?: () => void;
+    variant?: 'text' | 'outlined' | 'contained';
+    color?: 'inherit' | 'primary' | 'secondary' | 'success' | 'error' | 'info' | 'warning';
+    size?: 'small' | 'medium' | 'large';
+    disabled?: boolean;
+    fullWidth?: boolean;
+    loading?: boolean;
+    startIcon?: ReactNode;
+    endIcon?: ReactNode;
+    href?: string;
+    target?: '_blank' | '_self' | '_parent' | '_top';
+    disableElevation?: boolean;
+    disableRipple?: boolean;
+} & Omit<ButtonProps, 'children'>;
+declare const MyButton: ({ label, onClick, variant, color, size, disabled, fullWidth, loading, startIcon, endIcon, href, target, disableElevation, disableRipple, ...props }: MyButtonProps) => import("react/jsx-runtime").JSX.Element;
+export default MyButton;

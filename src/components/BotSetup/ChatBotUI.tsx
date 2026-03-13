@@ -1,6 +1,7 @@
 // src/components/BotSetup/ChatBotUI.tsx
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { Box, Paper, Button, Typography, Input } from "../../../dists";
 
 interface Message {
   role: "user" | "bot";
@@ -21,25 +22,37 @@ const ChatBotUI = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:8000/api/bot/ask-demo/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/bot/ask-demo/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ question: input, bot_id: botId }),
         },
-        body: JSON.stringify({ question: input, bot_id: botId }),
-      });
+      );
 
       const data = await response.json();
 
       if (response.ok) {
-        setMessages((prev) => [...prev, { role: "bot", content: data.answer || "No answer returned." }]);
+        setMessages((prev) => [
+          ...prev,
+          { role: "bot", content: data.answer || "No answer returned." },
+        ]);
       } else {
         const errorMsg = data.detail || data.error || "Unknown error";
-        setMessages((prev) => [...prev, { role: "bot", content: `❌ Error: ${errorMsg}` }]);
+        setMessages((prev) => [
+          ...prev,
+          { role: "bot", content: `❌ Error: ${errorMsg}` },
+        ]);
       }
     } catch (error) {
       console.error("Demo chat error:", error);
-      setMessages((prev) => [...prev, { role: "bot", content: "⚠️ Error contacting bot server." }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "bot", content: "⚠️ Error contacting bot server." },
+      ]);
     }
 
     setInput("");
@@ -47,63 +60,153 @@ const ChatBotUI = () => {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 w-80 max-h-[500px] flex flex-col bg-white shadow-lg rounded-xl overflow-hidden text-sm">
+    <Paper
+      elevation={4}
+      sx={{
+        position: "fixed",
+        bottom: 16,
+        right: 16,
+        width: 320,
+        maxHeight: 500,
+        display: "flex",
+        flexDirection: "column",
+        borderRadius: 3,
+        overflow: "hidden",
+        zIndex: 50,
+      }}
+    >
       {/* Header */}
-      <div className="bg-blue-600 text-white p-2 text-center font-semibold">
-        Demo Bot 🤖
-      </div>
+      <Box
+        sx={{
+          bgcolor: "primary.main",
+          color: "primary.contrastText",
+          p: 1.5,
+          textAlign: "center",
+        }}
+      >
+        <Typography text="Demo Bot 🤖" variant="subtitle1" fontWeight={600} />
+      </Box>
 
       {/* Chat messages */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-gray-50">
+      <Box
+        sx={{
+          flex: 1,
+          overflowY: "auto",
+          p: 2,
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.5,
+          bgcolor: "grey.50",
+        }}
+      >
         {messages.length === 0 && (
-          <div className="p-2 rounded-lg bg-gray-200 text-gray-800">
-            Hi! I'm a demo bot. Ask me anything! 🤖
-          </div>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 1.5,
+              borderRadius: 2,
+              bgcolor: "grey.200",
+              color: "text.primary",
+              alignSelf: "flex-start",
+            }}
+          >
+            <Typography
+              text="Hi! I'm a demo bot. Ask me anything! 🤖"
+              variant="body2"
+            />
+          </Paper>
         )}
 
         {messages.map((msg, idx) => (
-          <div
+          <Box
             key={idx}
-            className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+            sx={{
+              display: "flex",
+              justifyContent: msg.role === "user" ? "flex-end" : "flex-start",
+              width: "100%",
+            }}
           >
-            <div
-              className={`p-2 rounded-xl max-w-[70%] break-words ${
-                msg.role === "user" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800"
-              }`}
+            <Paper
+              elevation={msg.role === "user" ? 1 : 0}
+              sx={{
+                p: 1.5,
+                borderRadius: 2,
+                maxWidth: "80%",
+                wordBreak: "break-word",
+                bgcolor: msg.role === "user" ? "primary.main" : "grey.200",
+                color:
+                  msg.role === "user" ? "primary.contrastText" : "text.primary",
+              }}
             >
-              {msg.content}
-            </div>
-          </div>
+              <Typography text={msg.content} variant="body2" />
+            </Paper>
+          </Box>
         ))}
 
         {loading && (
-          <div className="flex justify-start">
-            <div className="p-2 rounded-xl bg-gray-200 text-gray-800 max-w-[70%]">
-              🤔 Thinking...
-            </div>
-          </div>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "flex-start",
+              width: "100%",
+            }}
+          >
+            <Paper
+              elevation={0}
+              sx={{
+                p: 1.5,
+                borderRadius: 2,
+                maxWidth: "80%",
+                bgcolor: "grey.200",
+                color: "text.primary",
+              }}
+            >
+              <Typography text="🤔 Thinking..." variant="body2" />
+            </Paper>
+          </Box>
         )}
-      </div>
+      </Box>
 
       {/* Input box */}
-      <div className="flex border-t p-2 bg-white">
-        <input
-          type="text"
-          className="flex-1 border rounded-lg px-2 py-1 mr-2 text-sm"
-          placeholder="Type a message..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
-        />
-        <button
+      <Box
+        sx={{
+          display: "flex",
+          p: 1.5,
+          borderTop: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+          gap: 1,
+        }}
+      >
+        <Box sx={{ flex: 1 }}>
+          <Input
+            name="chat-demo-input"
+            label=""
+            fullWidth
+            placeholder="Type a message..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={
+              ((e: React.KeyboardEvent<HTMLInputElement>) =>
+                e.key === "Enter" && handleSend()) as any
+            }
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+              },
+            }}
+          />
+        </Box>
+        <Button
+          label={loading ? "..." : "Send"}
           onClick={handleSend}
-          className="bg-blue-600 text-white px-3 rounded-lg disabled:opacity-50 text-sm"
           disabled={loading}
-        >
-          {loading ? "Sending..." : "Send"}
-        </button>
-      </div>
-    </div>
+          variant="contained"
+          color="primary"
+          sx={{ borderRadius: 2, minWidth: "auto", px: 2 }}
+        />
+      </Box>
+    </Paper>
   );
 };
 
